@@ -7,8 +7,20 @@ import { createDialogue } from './dialogue.js'
 import { XuHouse } from './xu-house.js'
 import { ChapterThree } from './chapter3/chapter.js'
 import { ChapterOne } from './chapter1/chapter.js'
+import {
+  OPENING_BLACK_MS,
+  OPENING_BOX_FADE_MS,
+  OPENING_DIALOGUE_FADE_MS,
+  OPENING_EXIT_FADE_MS,
+  OPENING_LINE_FADE_MS,
+  OPENING_LINE_FADE_OUT_MS,
+  chapterTwoOpening,
+  chapterTwoVillagerDialogue,
+} from './chapter2-opening.js'
 
 const STORAGE_KEY = 'vme50-threejs-settings'
+// 当前完整流程只包含第二章：开始游戏后从第二章第一幕进入。
+const GAME_START_ACT = 1
 
 const DEFAULT_SETTINGS = {
   language: 'zh_CN',
@@ -141,7 +153,7 @@ const COPY = {
   },
 }
 
-const ACT1_LINES = [
+const ACT1_NARRATION_LINES = [
   {
     zh_CN: { speaker: '旁白', text: '远处传来热闹的锣鼓声。' },
     en: { speaker: 'Narrator', text: 'Lively gongs and drums echo from far away.' },
@@ -179,6 +191,8 @@ const ACT1_LINES = [
     en: { speaker: 'Guo Pu', text: 'But do you dare judge your own?' },
   },
 ]
+
+const ACT1_LINES = [...chapterTwoVillagerDialogue, ...ACT1_NARRATION_LINES]
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
@@ -351,6 +365,19 @@ class Vme50Menu {
     this.chaptersOpen = false
     this.lineIndex = 0
     this.toastTimer = null
+    this.openingRun = 0
+    this.openingActive = false
+    this.openingReady = false
+    this.openingIndex = 0
+    this.openingAnimations = []
+    this.openingPanel = null
+    this.openingLines = []
+    this.openingHint = null
+    this.openingMotion = milliseconds => milliseconds
+    this.villagerDialogueRun = 0
+    this.villagerDialogueFading = false
+    this.villagerDialogueAnimations = []
+    this.villagerDialogueLastIndex = chapterTwoVillagerDialogue.length - 1
     this.audio = new Audio('/audio/ui_click.wav')
     this.audio.preload = 'auto'
     this.world = new ThreeBackdrop(document.querySelector('#scene-canvas'))
@@ -369,6 +396,8 @@ class Vme50Menu {
     this.titleScreen = document.querySelector('#title-screen')
     this.act4Prototype = new Questioning(document.querySelector('#act4-prototype'), () => this.showTitle())
     this.settingsScreen = document.querySelector('#settings-screen')
+    this.openingOverlay = document.querySelector('#act1-opening')
+    this.openingCopy = document.querySelector('#act1-opening-copy')
     this.narrativeActs = [ACT1_LINES, hallLines].map((lines, i) => {
       const screen = document.querySelector(`#chapter2-act${i + 1}`)
       const dialogue = createDialogue(screen.querySelector(`#act${i + 1}-dialogue`), () => this.advanceLine())
@@ -378,10 +407,8 @@ class Vme50Menu {
     this.chapterOne = new ChapterOne(document.querySelector('#chapter1'), {
       click: () => this.playClick(),
       exit: () => this.showTitle(),
-      next: () => {
-        this.chapterOne.close()
-        this.showAct(1)
-      },
+      // 暂时断开第一章到第二章的衔接；独立入口仍可用于测试第一章。
+      next: () => this.showTitle(),
     })
     this.chapterThree = new ChapterThree(document.querySelector('#chapter3'), {
       click: () => this.playClick(),
@@ -389,7 +416,7 @@ class Vme50Menu {
     })
     this.house = new XuHouse(document.querySelector('#xu-house'), () => this.playClick(), () => this.handleAction('act1-menu'), () => this.showAct(4, 'board'))
     this.gannan = new GannanCase(document.querySelector('#chapter2-act4'), {
-      intro: [...ACT1_LINES, ...hallLines].map(line => line.zh_CN),
+      intro: [...ACT1_NARRATION_LINES, ...hallLines].map(line => line.zh_CN),
       exit: () => this.showTitle(),
       fifth: () => this.showAct(5),
     })
@@ -423,6 +450,7 @@ class Vme50Menu {
     document.querySelectorAll('[data-action]').forEach((element) => {
       element.addEventListener('click', () => this.handleAction(element.dataset.action, element))
     })
+    this.openingOverlay.addEventListener('click', () => this.advanceChapterTwoOpening())
     this.languageSelect.addEventListener('change', () => {
       this.settings.language = this.languageSelect.value
       saveSettings(this.settings)
@@ -539,7 +567,11 @@ class Vme50Menu {
       this.showToast(this.copy().creditsToast)
       return
     }
-    if (action === 'start' || action === 'chapter1' || (action === 'chapter' && element.dataset.chapter === '1')) {
+    if (action === 'start') {
+      this.showAct(GAME_START_ACT)
+      return
+    }
+    if (action === 'chapter1' || (action === 'chapter' && element.dataset.chapter === '1')) {
       this.titleScreen.hidden = true
       this.currentView = 'chapter1'
       const scene = action === 'chapter' ? 1 : Number(element.dataset.scene ?? 0)
@@ -593,8 +625,40 @@ class Vme50Menu {
       const key = element.dataset.i18n
       if (this.copy()[key]) element.textContent = this.copy()[key]
     })
+    this.renderChapterTwoOpening()
     this.refreshSettingsForm()
     this.chaptersButton.setAttribute('aria-expanded', String(this.chaptersOpen))
+  }
+
+  renderChapterTwoOpening() {
+    const entries = chapterTwoOpening[this.settings.language]
+    const fragment = document.createDocumentFragment()
+    const nameplate = document.createElement('div')
+    nameplate.className = 'act1-opening__nameplate'
+    const eyebrow = document.createElement('span')
+    eyebrow.className = 'act1-opening__eyebrow'
+    eyebrow.textContent = this.copy().act1Location
+    const speaker = document.createElement('strong')
+    speaker.className = 'act1-opening__speaker'
+    speaker.textContent = entries[0].speaker
+    nameplate.append(eyebrow, speaker)
+    const lines = document.createElement('div')
+    lines.className = 'act1-opening__lines'
+    for (const { text } of entries) {
+      const line = document.createElement('span')
+      line.className = 'act1-opening__line'
+      line.textContent = text
+      lines.append(line)
+    }
+    fragment.append(nameplate, lines)
+    const hint = document.createElement('span')
+    hint.className = 'vn-hint act1-opening__hint'
+    hint.textContent = this.copy().act1Next
+    hint.setAttribute('aria-hidden', 'true')
+    hint.hidden = true
+    this.openingHint = hint
+    fragment.append(hint)
+    this.openingCopy.replaceChildren(fragment)
   }
 
   refreshSettingsForm() {
@@ -664,6 +728,7 @@ class Vme50Menu {
 
   showTitle() {
     this.resumeGame()
+    this.cancelChapterTwoOpening()
     if (this.currentView === 'chapter1') this.chapterOne.close()
     const fromPrototype = this.currentView === 'act4-prototype'
     if (fromPrototype) this.act4Prototype.close()
@@ -682,6 +747,7 @@ class Vme50Menu {
   }
 
   showSettings() {
+    this.cancelChapterTwoOpening()
     this.currentView = 'settings'
     this.titleScreen.hidden = true
     this.settingsScreen.hidden = false
@@ -702,6 +768,7 @@ class Vme50Menu {
   }
 
   showAct(number, entry = 'resume') {
+    this.cancelChapterTwoOpening()
     this.closeCase()
     this.app.dataset.contentId = ['village', 'hall', 'xu-house', 'gannan-case', 'memory-test'][number - 1]
     this.titleScreen.hidden = this.settingsScreen.hidden = true
@@ -716,6 +783,7 @@ class Vme50Menu {
     if (active) {
       this.currentView = 'narrative'
       this.renderLine()
+      if (number === 1) this.playChapterTwoOpening()
       active.dialogue.focus()
     } else if (number === 4) {
       this.currentView = 'gannan'
@@ -736,7 +804,7 @@ class Vme50Menu {
     dialogue.render({
       ...line[this.settings.language],
       narrator: speaker === '旁白',
-      opening: this.lineIndex === 0,
+      opening: this.lineIndex === 0 && this.actNumber !== 1,
       portrait: speaker === '王阳明' ? (inHall ? 'older' : 'young') : speaker === '乡老' ? 'elder' : undefined,
       scene: inHall ? this.copy().hallLocation : this.copy().act1Location,
       hint: this.copy().act1Next,
@@ -744,14 +812,193 @@ class Vme50Menu {
   }
 
   advanceLine(direction = 1) {
+    if (this.villagerDialogueFading) return
+    if (this.openingActive) {
+      if (direction > 0) this.advanceChapterTwoOpening()
+      return
+    }
     const { lines } = this.narrativeActs[this.actNumber - 1]
     this.playClick()
+    if (direction > 0 && this.actNumber === 1 && this.lineIndex === this.villagerDialogueLastIndex) {
+      this.fadeOutVillagerDialogue()
+      return
+    }
     if (this.lineIndex + direction >= lines.length) {
       this.showAct(this.actNumber + 1)
       return
     }
     this.lineIndex = Math.max(0, this.lineIndex + direction)
     this.renderLine()
+  }
+
+  playChapterTwoOpening() {
+    const panel = this.narrativeActs[0].screen.querySelector('.vn-dialogue')
+    const lines = [...this.openingCopy.querySelectorAll('.act1-opening__line')]
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const run = this.openingRun
+
+    this.openingActive = true
+    this.openingReady = false
+    this.openingIndex = 0
+    this.openingPanel = panel
+    this.openingLines = lines
+    this.openingMotion = milliseconds => reduceMotion ? 0 : milliseconds
+    if (this.openingHint) this.openingHint.hidden = true
+    this.app.classList.add('chapter2-opening-active')
+    this.openingOverlay.hidden = false
+    for (const animation of panel.getAnimations()) animation.cancel()
+    panel.style.opacity = '0'
+
+    const boxFade = this.openingCopy.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      {
+        duration: this.openingMotion(OPENING_BOX_FADE_MS),
+        delay: OPENING_BLACK_MS,
+        easing: 'ease-out',
+        fill: 'both',
+      },
+    )
+    this.openingAnimations = [boxFade]
+    this.revealChapterTwoOpeningLine(run, OPENING_BLACK_MS)
+  }
+
+  revealChapterTwoOpeningLine(run, delay = 0) {
+    const index = this.openingIndex
+    const line = this.openingLines[index]
+    const fadeIn = line.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: this.openingMotion(OPENING_LINE_FADE_MS),
+      delay,
+      easing: 'ease-out',
+      fill: 'both',
+    })
+    this.openingAnimations.push(fadeIn)
+    fadeIn.finished.then(() => {
+      if (run !== this.openingRun || index !== this.openingIndex) return
+      this.openingReady = true
+      if (this.openingHint) this.openingHint.hidden = false
+    }, () => {})
+  }
+
+  advanceChapterTwoOpening() {
+    if (!this.openingActive || !this.openingReady) return
+    this.playClick()
+    const run = this.openingRun
+    if (this.openingIndex < this.openingLines.length - 1) {
+      const current = this.openingLines[this.openingIndex]
+      for (const animation of current.getAnimations()) animation.cancel()
+      current.style.opacity = '0'
+      this.openingIndex += 1
+      this.openingLines[this.openingIndex].style.opacity = '1'
+      return
+    }
+    this.openingReady = false
+    if (this.openingHint) this.openingHint.hidden = true
+    const current = this.openingLines[this.openingIndex]
+    const fadeOutLine = current.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: this.openingMotion(OPENING_LINE_FADE_OUT_MS),
+      easing: 'ease-in',
+      fill: 'forwards',
+    })
+    this.openingAnimations.push(fadeOutLine)
+    fadeOutLine.finished.then(() => {
+      if (run !== this.openingRun) return
+      this.finishChapterTwoOpening(run)
+    }, () => {})
+  }
+
+  finishChapterTwoOpening(run) {
+    const fadeOut = this.openingOverlay.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      {
+        duration: this.openingMotion(OPENING_EXIT_FADE_MS),
+        easing: 'ease-in-out',
+        fill: 'forwards',
+      },
+    )
+    this.openingAnimations.push(fadeOut)
+    fadeOut.finished.then(() => {
+      if (run !== this.openingRun) return
+      this.openingOverlay.hidden = true
+      const dialogueFade = this.openingPanel.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        {
+          duration: this.openingMotion(OPENING_DIALOGUE_FADE_MS),
+          easing: 'ease-out',
+          fill: 'forwards',
+        },
+      )
+      this.openingAnimations.push(dialogueFade)
+      dialogueFade.finished.then(() => {
+        if (run !== this.openingRun) return
+        this.openingActive = false
+        this.openingIndex = 0
+        for (const animation of this.openingAnimations) animation.cancel()
+        this.openingAnimations = []
+        this.openingPanel.style.opacity = ''
+        this.openingPanel = null
+        for (const line of this.openingLines) line.style.opacity = ''
+        this.openingLines = []
+        this.app.classList.remove('chapter2-opening-active')
+      }, () => {})
+    }, () => {})
+  }
+
+  cancelChapterTwoOpening() {
+    this.openingRun += 1
+    this.openingActive = false
+    this.openingReady = false
+    this.openingIndex = 0
+    for (const animation of this.openingAnimations) animation.cancel()
+    this.openingAnimations = []
+    if (this.openingPanel) this.openingPanel.style.opacity = ''
+    this.openingPanel = null
+    for (const line of this.openingLines) line.style.opacity = ''
+    this.openingLines = []
+    if (this.openingHint) this.openingHint.hidden = true
+    this.app.classList.remove('chapter2-opening-active')
+    if (this.openingOverlay) this.openingOverlay.hidden = true
+    this.cancelVillagerDialogueFade()
+  }
+
+  fadeOutVillagerDialogue() {
+    const panel = this.narrativeActs[0].screen.querySelector('.vn-dialogue')
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motion = milliseconds => reduceMotion ? 0 : milliseconds
+    const run = ++this.villagerDialogueRun
+    this.villagerDialogueFading = true
+    const fadeOut = panel.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: motion(OPENING_LINE_FADE_OUT_MS),
+      easing: 'ease-in',
+      fill: 'forwards',
+    })
+    this.villagerDialogueAnimations = [fadeOut]
+    fadeOut.finished.then(() => {
+      if (run !== this.villagerDialogueRun) return
+      this.lineIndex += 1
+      this.renderLine()
+      const fadeIn = panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: motion(OPENING_LINE_FADE_MS),
+        easing: 'ease-out',
+        fill: 'forwards',
+      })
+      this.villagerDialogueAnimations.push(fadeIn)
+      fadeIn.finished.then(() => {
+        if (run !== this.villagerDialogueRun) return
+        this.villagerDialogueFading = false
+        for (const animation of this.villagerDialogueAnimations) animation.cancel()
+        this.villagerDialogueAnimations = []
+        panel.style.opacity = ''
+      }, () => {})
+    }, () => {})
+  }
+
+  cancelVillagerDialogueFade() {
+    this.villagerDialogueRun += 1
+    this.villagerDialogueFading = false
+    for (const animation of this.villagerDialogueAnimations) animation.cancel()
+    this.villagerDialogueAnimations = []
+    const panel = this.narrativeActs?.[0]?.screen.querySelector('.vn-dialogue')
+    if (panel) panel.style.opacity = ''
   }
 
   async applyDisplayMode(showMessage) {
