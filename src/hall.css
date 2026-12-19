@@ -1,0 +1,45 @@
+/* 原画包含祠堂和全部在场人物，按原比例显示完整构图。 */
+.hall-screen {
+  --hall-panel: clamp(285px, 34dvh, 380px);
+  --hall-art: url('/art/chapter2/chongyi-hall.png');
+  position: relative;
+  overflow: hidden;
+  background: #211d19;
+}
+.hall-stage {
+  position: absolute;
+  inset: 0 0 max(0px, calc(var(--hall-panel) * .65 - 27dvh));
+  isolation: isolate;
+}
+.hall-stage::before, .hall-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hall-art) center / contain no-repeat;
+}
+/* 非宽屏时用虚化的边缘填满留白，不裁掉左右两侧人物。 */
+.hall-stage::before {
+  inset: -32px;
+  background-size: cover;
+  filter: blur(24px) brightness(.58);
+}
+@media (orientation: portrait) {
+  .hall-stage { bottom: calc(var(--hall-panel) * .76); }
+}
+.hall-screen .vn-dialogue { height: var(--hall-panel); }
+.hall-screen [data-portrait="elder"] .vn-bust--elder { opacity: 1; }
+.hall-screen .vn-nameplate { line-height: 1.2; }
+.hall-screen .vn-text { text-wrap: pretty; }
+/* 合并后的问答和法规旁白需要更宽的行，继续提示仍单独占一行。 */
+.hall-screen .vn-dialogue:lang(zh) .vn-box { padding-inline-end: 5vw; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .hall-screen { --hall-panel: max(410px, 38dvh); }
+  .hall-screen .vn-nameplate { gap: 7px; }
+  .hall-screen .vn-box .vn-text { padding-block: 2px; line-height: 1.45; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .hall-screen { --hall-panel: 255px; }
+  .hall-screen .vn-nameplate { flex-basis: 22px; padding: 0; }
+  .hall-screen .vn-box .vn-text { padding-block: 1px; line-height: 1.42; }
+  .hall-screen .vn-dialogue { --dialogue-portrait-height: 55dvh; }
+}

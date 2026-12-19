@@ -1,0 +1,107 @@
+#chapter3 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #101d20;
+  font-family: var(--dialogue-kai);
+  color: #fff0cf;
+}
+
+.c3-stage, .c3-art, .c3-art > svg, .c3-stage::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.c3-stage { overflow: hidden; }
+.c3-art > svg { animation: c3-arrive .7s ease-out both; }
+#chapter3[data-shot="retreat"] .c3-header { display: none; }
+.c3-guest, .c3-aide, .c3-letter { opacity: 0; transition: opacity .55s; }
+.has-guest .c3-guest, .has-aide .c3-aide, .has-report .c3-guest .c3-letter { opacity: 1; }
+.c3-wang, .c3-guest { transition: filter .4s, opacity .55s; }
+[data-speaker="wang"] .c3-guest, [data-speaker="zhang"] .c3-wang,
+[data-speaker="messenger"] .c3-wang { filter: brightness(.78); }
+.c3-rain { animation: c3-fall 1s linear infinite; opacity: .44; transition: opacity 1s; }
+.is-pouring .c3-rain { opacity: 1; animation-duration: .6s; }
+.is-quiet .c3-rain { opacity: 0; }
+.c3-zhang, .c3-folded-robe, [data-scene="visit"] .c3-messenger,
+.is-seated .c3-legs { display: none; }
+[data-scene="visit"] .c3-zhang,
+.is-seated .c3-folded-robe { display: inline; }
+.is-seated .c3-guest { transform: translateY(89px); }
+.c3-flame { animation: c3-flicker 1.4s ease-in-out alternate infinite; }
+.c3-crossing.walking {
+  --stride-time: .94s;
+  transform-box: view-box;
+  animation: c3-cross calc(1.5 * var(--stride-time)) linear;
+}
+.c3-crossing.walking .wang-walk image { animation-duration: var(--stride-time); }
+@keyframes c3-fall { to { transform: translate(-20px, 106px); } }
+@keyframes c3-flicker { to { opacity: .65; transform: translateY(3px); } }
+@keyframes c3-cross { from { transform: translateX(-10%); } to { transform: translateX(0); } }
+[data-shot="lodge"] .c3-stage::after {
+  content: '';
+  background: linear-gradient(180deg, #0b121568, transparent 26%, transparent 62%, #1014167a),
+    radial-gradient(ellipse at top left, #101317b8, transparent 31%);
+}
+.c3-header {
+  position: absolute;
+  z-index: 47;
+  top: var(--game-menu-top);
+  inset-inline: var(--game-title-left) clamp(20px, 4vw, 78px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  text-shadow: 0 2px 6px #000b;
+}
+.c3-header small { font-size: clamp(13px, 1.1vw, 20px); letter-spacing: .18em; }
+.c3-header h2 {
+  margin: 6px 0 0;
+  font-size: clamp(24px, 2.45vw, 46px);
+  font-weight: normal;
+  letter-spacing: .15em;
+}
+.c3-header h2::after { content: ''; display: block; width: 1.6em; height: 3px; margin-top: .33em; background: #b63a24; }
+.c3-header button {
+  pointer-events: auto;
+  background: #10161699;
+  color: inherit;
+  font-size: clamp(15px, 1.3vw, 22px);
+  border: 1px solid #efd49980;
+  padding: .36em .85em;
+  letter-spacing: .08em;
+}
+.c3-header button::before { content: '↶'; margin-right: .4em; }
+.c3-header button:hover { color: #ffc879; background: #101616dc; }
+#chapter3 .vn-box { padding-inline-end: 14vw; }
+#chapter3 [data-portrait="zhang"] .vn-bust--zhang {
+  opacity: 1;
+  object-fit: contain;
+  object-position: left bottom;
+}
+#chapter3 .vn-text { text-wrap: pretty; }
+.c3-ripples { display: none; }
+.is-rippling .c3-ripples { display: inline; }
+.c3-ripples ellipse {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: c3-ripple 4s ease-out infinite both;
+}
+.c3-ripples ellipse + ellipse { animation-delay: 1.2s; }
+@keyframes c3-ripple { from { transform: scale(.08); opacity: .8; } to { transform: scale(1); opacity: 0; } }
+@keyframes c3-arrive { from { opacity: .1; } to { opacity: 1; } }
+@media (max-aspect-ratio: 6/5) {
+  .c3-stage { bottom: 155px; height: auto; }
+  .c3-art > svg { height: min(100%, 66vw); top: 50%; translate: 0 -50%; }
+  #chapter3 .vn-box { padding-inline-end: 5vw; }
+}
+@media (max-height: 540px) {
+  #chapter3 .vn-dialogue { height: 226px; }
+  #chapter3 .vn-nameplate { flex-basis: 21px; }
+  #chapter3 .vn-text { line-height: 1.35; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chapter3 .c3-art * { animation: none; transition: none; }
+}

@@ -1,0 +1,221 @@
+/* Gamejam/src/dialogue-ui.css 的公共字幕、立绘与推进层。
+   基础排版来自 style.css，英文覆盖来自 english-ui.css。 */
+@font-face {
+  font-family: 'Game Dialogue Kai';
+  src: local('KaiTi'), local('KaiTi SC'), local('STKaiti'),
+       url('/dialogue-font/LXGWWenKaiScreen-dialogue.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.app {
+  --dialogue-kai: 'Game Dialogue Kai', 'Kaiti SC', KaiTi, STKaiti, '楷体', 'Songti SC', SimSun, serif;
+  --dialogue-ink: #f2e9db;
+  --dialogue-gold: #ceb48a;
+}
+
+.vn-dialogue {
+  --portrait-frame-width: min(100vw, calc(100dvh * 16 / 9));
+  --portrait-frame-height: min(100dvh, 56.25vw);
+  --dialogue-portrait-width: min(340px, calc(var(--portrait-frame-width) * .26));
+  --dialogue-portrait-height: min(552px, calc(var(--portrait-frame-height) * .655));
+  --dialogue-text-inset: max(calc(var(--dialogue-portrait-width) + 12px), min(380px, calc(var(--portrait-frame-width) * .29)));
+  position: absolute;
+  z-index: 6;
+  isolation: isolate;
+  height: clamp(285px, 34dvh, 380px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: end;
+  border: 0;
+  /* 底图上方约 47% 透明，云纹从字幕区上沿起，底边贴齐屏幕。 */
+  background: url('/art/chapter2/dialogue-cloud-border.png') center bottom / 100% 188% no-repeat;
+  box-shadow: none;
+  animation: dialogue-fade-in .24s ease-out both;
+  inset-inline: 0;
+  bottom: 0;
+  width: auto;
+}
+
+.vn-bust {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  width: var(--dialogue-portrait-width);
+  height: var(--dialogue-portrait-height);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.vn-bust--older { object-fit: contain; object-position: left bottom; }
+.vn-dialogue[data-portrait="young"] .vn-bust--young,
+.vn-dialogue[data-portrait="older"] .vn-bust--older { opacity: 1; }
+.vn-dialogue[data-portrait] .vn-box { padding-inline-start: var(--dialogue-text-inset); }
+
+.vn-box {
+  display: flex;
+  flex-direction: column;
+  padding-inline: clamp(18px, 5vw, 65px);
+  /* 把姓名和对白排在云纹下方，给右下角的推进提示单独留一行。 */
+  height: 48%;
+  padding-bottom: clamp(34px, 4.7dvh, 52px);
+  font-family: var(--dialogue-kai);
+  text-shadow: 0 1px 4px #000;
+}
+
+.vn-nameplate {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 0;
+  padding-bottom: 4px;
+  flex: 0 0 27px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.vn-nameplate strong {
+  font-weight: 500;
+  letter-spacing: .1em;
+  color: var(--dialogue-gold);
+  font-family: var(--dialogue-kai);
+  font-size: clamp(16px, 1.6vw, 22px);
+}
+
+.vn-nameplate .eyebrow {
+  margin: 0;
+  font-family: inherit;
+  color: #b8aa98;
+  font-size: clamp(10px, .9vw, 12px);
+}
+
+.vn-box .vn-text {
+  letter-spacing: .025em;
+  min-height: 0;
+  padding-block: 5px;
+  color: var(--dialogue-ink);
+  font: 400 clamp(14px, 1.45vw, 20px)/1.55 var(--dialogue-kai);
+  overflow-wrap: anywhere;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow-y: auto;
+  text-align: left;
+  white-space: pre-line;
+}
+
+/* 宽屏上的长句在右侧云尾前换行，窄屏按原图比例取中间部分。 */
+@media (min-width: 960px) {
+  .vn-dialogue:lang(zh) .vn-box { padding-inline-end: 35vw; }
+  .vn-text { text-wrap: balance; }
+}
+
+@media (max-width: 959px) {
+  .vn-dialogue { background-size: auto 188%; }
+}
+
+@media (max-width: 680px) and (orientation: landscape) {
+  .vn-nameplate { gap: 7px; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .vn-dialogue { height: max(340px, 38dvh); }
+}
+
+@keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.app .vn-dialogue.is-opening-line {
+  animation: narrator-opening-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+@keyframes narrator-opening-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dialogue-advance-layer {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d8c39d;
+  cursor: pointer;
+}
+
+.vn-hint {
+  position: absolute;
+  right: clamp(30px, 5.2vw, 82px);
+  bottom: clamp(10px, 1.65dvh, 24px);
+  color: #d8c39d;
+  font: 600 clamp(14px, 1.35vw, 17px)/1.2 var(--dialogue-kai, KaiTi, serif);
+  letter-spacing: .12em;
+  text-shadow: 0 2px 8px #000c;
+}
+
+.dialogue-advance-layer:hover + .vn-dialogue .vn-hint,
+.dialogue-advance-layer:focus-visible + .vn-dialogue .vn-hint {
+  color: #f0ddba;
+}
+
+.dialogue-advance-layer:focus-visible {
+  outline: 1px solid #d8c39d99;
+  outline-offset: -5px;
+}
+
+.dialogue-advance-layer.is-locked {
+  cursor: wait;
+}
+
+.dialogue-advance-layer.is-locked + .vn-dialogue .vn-hint {
+  color: #a89d8c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .vn-dialogue, .app .vn-dialogue.is-opening-line {
+    animation: none;
+  }
+}
+
+@font-face {
+  font-family: 'Crossing Display';
+  src: url('/english-fonts/CormorantGaramond.ttf') format('truetype');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crossing Text';
+  src: url('/english-fonts/SourceSerif4.ttf') format('truetype');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+.app:lang(en) {
+  --dialogue-kai: 'Crossing Text', 'Game Dialogue Kai', Georgia, KaiTi, serif;
+  --english-display: 'Crossing Display', 'Game Dialogue Kai', Georgia, KaiTi, serif;
+}
+
+.app:lang(en) .vn-nameplate strong {
+  font-family: var(--english-display);
+  letter-spacing: normal;
+}
+
+.app:lang(en) .vn-box .vn-text {
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+/* 短屏上给继续提示留出位置，长对白允许触摸滚动。 */
+@media (max-width: 900px), (max-height: 650px) {
+  .vn-dialogue { pointer-events: none; z-index: 46; }
+  .vn-text { cursor: pointer; pointer-events: auto; }
+}

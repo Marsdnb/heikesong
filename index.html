@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#262e09" />
+    <link rel="icon" href="data:," />
+    <title>VME50 · Main Menu</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <canvas id="scene-canvas" aria-hidden="true"></canvas>
+      <div class="screen-vignette" aria-hidden="true"></div>
+      <div class="screen-grain" aria-hidden="true"></div>
+
+      <main class="ui-layer">
+        <section id="title-screen" class="title-screen screen-view" aria-labelledby="title-heading">
+          <div class="title-mark" aria-hidden="true">
+            <span class="title-mark__line"></span>
+            <span class="title-mark__label">VME50 / 01</span>
+          </div>
+
+          <h1 id="title-heading" class="visually-hidden">VME50</h1>
+
+          <nav class="main-menu" aria-label="Main menu">
+            <button class="menu-option" data-action="start" data-i18n="start">开始游戏</button>
+            <button class="menu-option" data-action="continue" data-i18n="continue">继续游戏</button>
+            <button class="menu-option" data-action="chapters" aria-expanded="false" data-i18n="chapters">章节</button>
+            <div id="chapter-list" class="chapter-list" aria-label="Chapters">
+              <button class="menu-option menu-option--chapter" data-action="chapter" data-chapter="1" data-i18n="chapter1">第一章</button>
+              <button class="menu-option menu-option--chapter" data-action="chapter" data-chapter="2" data-i18n="chapter2">第二章</button>
+              <button class="menu-option menu-option--chapter" data-action="chapter" data-chapter="3" data-i18n="chapter3">第三章</button>
+              <button class="menu-option menu-option--chapter" data-action="chapter" data-chapter="4" data-i18n="chapter4">第四章</button>
+            </div>
+            <button class="menu-option" data-action="settings" data-i18n="settings">设置</button>
+            <button class="menu-option" data-action="exit" data-i18n="exit">退出</button>
+          </nav>
+
+          <div class="test-menus">
+            <nav class="chapter1-test-menu" aria-labelledby="test-title-1">
+              <p id="test-title-1">第一章测试入口</p>
+              <button data-action="chapter1" data-scene="0">序幕 · 阴差阳错</button>
+              <button data-action="chapter1" data-scene="1">场景一 · 案起</button>
+              <button data-action="chapter1" data-scene="2">场景二 · 王敦问卜</button>
+              <button data-action="chapter1" data-scene="3">场景三 · 王导之辩</button>
+              <button data-action="chapter1" data-scene="4">场景四 · 旧案新审</button>
+              <button data-action="chapter1" data-scene="4" data-stage="palace">　↳ 宁王起兵</button>
+              <button data-action="chapter1" data-scene="5">场景五 · 功过难明</button>
+            </nav>
+            <nav class="chapter2-test-menu" aria-labelledby="test-title-2">
+              <p id="test-title-2" data-i18n="chapter2TestTitle">第二章测试入口</p>
+              <button data-action="test-act1" data-i18n="chapter2TestAct1">测试第一幕</button>
+              <button data-action="test-act2" data-i18n="chapter2TestAct2">测试第二幕</button>
+              <button data-action="test-act3" data-i18n="chapter2TestAct3">测试第三幕</button>
+              <button data-action="test-act4" data-i18n="chapter2TestAct4">测试第四幕</button>
+              <button data-action="test-act5" data-i18n="chapter2TestAct5">测试第五幕</button>
+            </nav>
+            <nav class="chapter3-test-menu" aria-labelledby="test-title-3">
+              <p id="test-title-3" data-i18n="chapter3TestTitle">第三章测试入口</p>
+              <button data-action="chapter3" data-scene="1" data-i18n="scene1">场景一 · 来令</button>
+              <button data-action="chapter3" data-scene="2" data-i18n="scene2">场景二 · 张永来访</button>
+              <button data-action="chapter3" data-scene="3" data-i18n="scene3">场景三 · 郭璞再现</button>
+              <button data-action="chapter3" data-scene="4" data-i18n="scene4">场景四 · 退隐</button>
+            </nav>
+          </div>
+
+          <button id="credits-button" class="credits-mark" data-action="credits">
+            <span class="credits-mark__ring">50</span>
+            <span class="credits-mark__text" data-i18n="credits">制作成员名单</span>
+          </button>
+        </section>
+
+        <section id="chapter1" class="app" hidden aria-labelledby="c1-title">
+          <div class="c1-stage" aria-hidden="true"></div>
+          <header>
+            <div><small></small><h2 id="c1-title"></h2></div>
+            <button data-action="back" data-i18n="back">返回</button>
+          </header>
+          <div class="c1-dialogue"></div>
+          <div class="c1-decision" hidden>
+            <section aria-labelledby="c1-question">
+              <h3></h3>
+              <div class="c1-evidence"></div>
+              <p id="c1-question"></p>
+              <div class="c1-options"></div>
+              <p class="c1-feedback" role="status"></p>
+            </section>
+          </div>
+        </section>
+
+        <section id="act4-prototype" hidden aria-labelledby="act4-prototype-title">
+          <div class="p4-stage">
+            <header>
+              <h2 id="act4-prototype-title"></h2>
+              <button type="button" class="p4-back"></button>
+            </header>
+            <div class="p4-court">
+              <svg viewBox="0 0 1440 810" aria-hidden="true">
+                <rect width="1440" height="545" fill="#435557"/>
+                <rect y="545" width="1440" height="265" fill="#766653"/>
+                <path fill="#314244" d="M0 380H1440V528H0Z"/>
+                <path fill="#282b2a" d="M0 0H1440V92H0ZM0 516H1440V545H0Z"/>
+                <g fill="#703d31" stroke="#382a26" stroke-width="6">
+                  <rect x="32" y="68" width="54" height="379"/>
+                  <rect x="502" y="68" width="54" height="445"/>
+                  <rect x="921" y="68" width="54" height="477"/>
+                  <rect x="1354" y="68" width="54" height="477"/>
+                </g>
+                <path fill="#52372c" d="M0 64H1440V113H0Z"/>
+                <path fill="#273737" stroke="#594438" stroke-width="13" d="M1026 166H1302V515H1026Z"/>
+                <path stroke="#594438" stroke-width="9" d="M1164 166V515M1026 371H1302"/>
+                <g fill="#5b5046" stroke="#aa9069" stroke-width="3">
+                  <path d="M-4 447H492V480H531V513H570V545H-4Z"/>
+                  <path d="M0 480H492M0 513H531"/>
+                </g>
+                <path stroke="#d0af7a" stroke-width="7" d="M0 447H493M492 480H532M531 513H572"/>
+                <!-- 左侧高台：坐姿朝右，手伸至案沿。 -->
+                <g transform="translate(184 447)">
+                  <path fill="#372923" d="M-65 -176H-49V-106H47V0H30V-88H-48V0H-65Z"/>
+                  <path fill="#202524" d="M14 -100H77V-18H94V0H12Z"/>
+                  <path fill="#973e2c" stroke="#e0b26e" stroke-width="3" d="M-43 -187H32V-126H72V-17H-40Z"/>
+                  <path fill="#302c29" d="M-41 -125H34V-113H-41Z"/>
+                  <path fill="#ddb583" d="M-22 -230H24V-211H32V-202H24V-183H-22ZM43 -136H82V-121H43Z"/>
+                  <path fill="#192426" d="M-28 -251H21V-232H30V-222H-7V-192H-28V-220H-62V-230H-28ZM12 -215H21V-209H12ZM11 -192H27V-164H18Z"/>
+                  <path fill="#733123" stroke="#ddb16b" stroke-width="3" d="M-29 -175H7V-144H58V-107H-29Z"/>
+                </g>
+                <!-- 案面与王阳明的手齐平，桌腿落在高台上。 -->
+                <g fill="#503329" stroke="#382722" stroke-width="3">
+                  <path d="M266 341H288V446H266ZM436 341H458V446H436Z"/>
+                  <rect x="261" y="341" width="202" height="62" fill="#723e2e"/>
+                  <rect x="244" y="326" width="236" height="17" fill="#926247"/>
+                  <path d="M244 326H480M261 403H463" stroke="#dfb478"/>
+                </g>
+                <!-- 许成安：以画面中线为脚底原点，低头向左、双手拢在身前。 -->
+                <g transform="translate(720 545)">
+                  <path fill="#242a29" d="M-31 -66H-5V0H-44V-14H-31ZM10 -66H35V0H-2V-14H10Z"/>
+                  <path fill="#97694b" stroke="#d3ae7a" stroke-width="3" d="M-30 -211H25L42 -50H-38Z"/>
+                  <path fill="#d2a175" d="M-39 -249H4V-203H-32V-220H-46V-229H-39ZM-56 -144H-31V-120H-56Z"/>
+                  <path fill="#252c2b" d="M-41 -260H-9V-275H15V-252H19V-209H-9V-239H-41ZM-36 -237H-27V-231H-36Z"/>
+                  <path fill="#4a372c" d="M-33 -132H32V-120H-33Z"/>
+                  <path fill="#76503c" stroke="#c49b71" stroke-width="3" d="M-9 -197H20V-108H-42V-151H-9Z"/>
+                </g>
+              </svg>
+              <span class="p4-wang"></span>
+              <span class="p4-xu"></span>
+            </div>
+            <div class="p4-desk">
+              <button type="button" class="p4-inspect"></button>
+              <div class="p4-items"></div>
+            </div>
+            <div class="app p4-dialogue"></div>
+            <div class="p4-detail" aria-live="polite" hidden>
+              <strong></strong><p></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="settings-screen" class="settings-screen screen-view" hidden aria-labelledby="settings-heading">
+          <div class="settings-paper">
+            <header class="settings-header">
+              <div>
+                <p class="eyebrow" data-i18n="settingsEyebrow">VME50 / 系统设置</p>
+                <h2 id="settings-heading" data-i18n="settingsTitle">游戏设置</h2>
+              </div>
+              <button class="paper-close" data-action="back" aria-label="Back">×</button>
+            </header>
+
+            <div class="settings-grid">
+              <div class="settings-column">
+                <div class="setting-row">
+                  <label for="language-select" data-i18n="language">语言</label>
+                  <select id="language-select">
+                    <option value="en" data-i18n="english">English</option>
+                    <option value="zh_CN" data-i18n="simplifiedChinese">简体中文</option>
+                  </select>
+                </div>
+
+                <div class="setting-row">
+                  <label for="display-mode-select" data-i18n="displayMode">显示模式</label>
+                  <select id="display-mode-select">
+                    <option value="windowed" data-i18n="windowed">窗口</option>
+                    <option value="borderless" data-i18n="borderless">无边框窗口</option>
+                    <option value="fullscreen" data-i18n="fullscreen">全屏</option>
+                  </select>
+                </div>
+
+                <div class="setting-row">
+                  <label for="resolution-select" data-i18n="resolution">分辨率</label>
+                  <select id="resolution-select">
+                    <option value="1280x720">1280 × 720</option>
+                    <option value="1600x900">1600 × 900</option>
+                    <option value="1920x1080">1920 × 1080</option>
+                  </select>
+                </div>
+
+                <div class="setting-divider"></div>
+
+                <div class="range-row">
+                  <div class="range-row__label"><label for="master-range" data-i18n="masterVolume">主音量</label><output id="master-output">80%</output></div>
+                  <input id="master-range" type="range" min="0" max="1" step="0.01" />
+                </div>
+                <div class="range-row">
+                  <div class="range-row__label"><label for="music-range" data-i18n="music">音乐</label><output id="music-output">70%</output></div>
+                  <input id="music-range" type="range" min="0" max="1" step="0.01" />
+                </div>
+                <div class="range-row">
+                  <div class="range-row__label"><label for="effects-range" data-i18n="effects">音效</label><output id="effects-output">75%</output></div>
+                  <input id="effects-range" type="range" min="0" max="1" step="0.01" />
+                </div>
+
+                <label class="toggle-row">
+                  <input id="mute-toggle" type="checkbox" />
+                  <span class="toggle-box" aria-hidden="true"></span>
+                  <span data-i18n="mute">静音</span>
+                </label>
+              </div>
+
+              <aside class="settings-note">
+                <div class="note-stamp">VME<br />50</div>
+                <p data-i18n="settingsNote">设置会保存在当前浏览器中。全屏模式和窗口尺寸由浏览器环境决定。</p>
+                <p class="note-shortcuts" data-i18n="settingsShortcuts">Esc 返回主菜单<br />方向键移动 · Enter 确认</p>
+              </aside>
+            </div>
+
+            <footer class="settings-footer">
+              <button class="paper-button paper-button--quiet" data-action="controls" data-i18n="controls">操作说明</button>
+              <button class="paper-button" data-action="back" data-i18n="back">返回</button>
+            </footer>
+          </div>
+        </section>
+
+        <section id="chapter2-act1" class="act1-screen screen-view" hidden aria-labelledby="act1-heading">
+          <div id="act1-stage" class="act1-stage">
+            <svg class="act1-stage__image" viewBox="0 0 1672 941" role="img" aria-label="村口百姓夹道欢迎，右侧立着功德碑">
+              <image href="/art/chapter2/village.jpg" width="1672" height="941" />
+            </svg>
+            <div class="act1-stage__shade" aria-hidden="true"></div>
+            <div class="act1-stage__light" aria-hidden="true"></div>
+          </div>
+
+          <h2 id="act1-heading" class="visually-hidden" data-i18n="act1Title"></h2>
+
+          <div class="app" id="act1-dialogue"></div>
+        </section>
+
+        <section id="chapter2-act2" class="hall-screen screen-view app" hidden aria-labelledby="hall-heading">
+          <h2 class="visually-hidden" id="hall-heading" data-i18n="hallLocation"></h2>
+          <div class="hall-stage" aria-hidden="true"></div>
+          <div id="act2-dialogue"></div>
+        </section>
+
+        <section id="chapter2-act4" class="app" lang="zh-CN" hidden tabindex="-1" aria-label="第四幕 · 赣南旧案"></section>
+
+        <section id="chapter3" class="app" hidden aria-labelledby="chapter3-heading">
+          <div class="c3-stage" aria-hidden="true">
+            <div class="c3-art"></div>
+          </div>
+          <header class="c3-header">
+            <div>
+              <small></small>
+              <h2 id="chapter3-heading"></h2>
+            </div>
+            <button data-action="back" data-i18n="back">返回</button>
+          </header>
+          <div class="c3-dialogue"></div>
+        </section>
+
+        <section id="xu-house" class="xu app" hidden tabindex="-1" aria-label="许成安家">
+          <div class="xu-stage">
+            <div class="xu-world">
+              <button class="xu-object" data-object="xu">
+                <svg class="xu-sprite xu-actor" viewBox="-40 -250 80 250" aria-hidden="true"></svg>
+              </button>
+              <div class="xu-player" aria-hidden="true">
+                <svg class="xu-sprite wang-actor" viewBox="-70 -272 140 272"></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="xu-inspect" hidden role="dialog" aria-modal="true" aria-labelledby="xu-inspect-title">
+            <div class="xu-focus">
+              <div class="xu-enlarged"></div>
+              <div class="xu-papers" hidden></div>
+            </div>
+            <div class="xu-caption">
+              <h3 id="xu-inspect-title"></h3>
+              <p></p>
+              <button type="button" class="xu-dismiss"></button>
+            </div>
+          </div>
+          <div class="xu-dialogue" hidden></div>
+          <div class="xu-memory" hidden aria-hidden="true">
+          </div>
+        </section>
+      </main>
+
+      <button type="button" id="game-settings" class="menu-option" data-action="pause-game"
+              data-i18n="settings" aria-haspopup="dialog" aria-controls="pause-menu" aria-expanded="false">设置</button>
+      <dialog id="pause-menu" aria-labelledby="game-settings">
+        <button type="button" class="menu-option" data-action="resume-game" data-i18n="continue" autofocus>继续游戏</button>
+        <button type="button" class="menu-option" data-action="back" data-i18n="returnToMenu">返回主菜单</button>
+      </dialog>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="controls-modal" class="modal-layer" hidden>
+        <section class="controls-card" role="dialog" aria-modal="true" aria-labelledby="controls-heading">
+          <div class="controls-card__header">
+            <p class="eyebrow" data-i18n="controlsEyebrow">VME50 / 操作说明</p>
+            <button class="paper-close" data-action="close-controls" aria-label="Close">×</button>
+          </div>
+          <h2 id="controls-heading" data-i18n="controls">操作说明</h2>
+          <div class="controls-list">
+            <div><kbd>↑</kbd><kbd>↓</kbd><span data-i18n="moveMenu">移动菜单焦点</span></div>
+            <div><kbd>Enter</kbd><span data-i18n="confirmMenu">确认当前选项</span></div>
+            <div><kbd>Esc</kbd><span data-i18n="closePanels">关闭设置或说明</span></div>
+            <div><kbd>Mouse</kbd><span data-i18n="mouseMenu">点击菜单选项</span></div>
+          </div>
+          <button class="paper-button" data-action="close-controls" data-i18n="back">返回</button>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

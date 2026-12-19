@@ -1,0 +1,151 @@
+#act4-prototype {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #101718;
+  color: #fff1d7;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.p4-stage {
+  position: relative;
+  width: min(100vw, 177.7778vh);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background: #344445;
+  overflow: hidden;
+}
+.p4-stage button { color: inherit; }
+.p4-stage header {
+  position: absolute;
+  z-index: 1;
+  inset: 4% 3% auto var(--game-title-left);
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  pointer-events: none;
+}
+.p4-stage h2, .p4-back, .p4-inspect {
+  margin: 0;
+  padding: .6em 1.15em;
+  font-size: 1.55cqw;
+  font-weight: normal;
+  background: #172224;
+  border: 1px solid #aa956d;
+}
+.p4-back { pointer-events: auto; }
+.p4-court {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.p4-court svg { display: block; width: 100%; height: 100%; }
+.p4-wang, .p4-xu {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: .2em .65em;
+  color: #ffe4ae;
+  background: #233132;
+  font-size: 1.36cqw;
+  white-space: nowrap;
+}
+.p4-wang { left: 12.78%; bottom: 77.5%; }
+.p4-xu { left: 50%; bottom: 68.5%; }
+
+/* 对应公堂 1440 × 810 坐标中的案面 (244, 326)，宽 236。 */
+.p4-desk {
+  position: absolute;
+  inset: 40.247% 66.667% 44.815% 16.944%;
+  cursor: pointer;
+}
+.p4-inspect {
+  position: absolute;
+  inset: 20% 12% auto;
+  padding: .32em 0;
+  font-size: 1.25cqw;
+  background: #553825;
+  color: #ffe2a1;
+}
+.p4-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  counter-reset: exhibit;
+  gap: .35cqw;
+  padding: 0 1.7cqw;
+  transform: translateY(-100%);
+}
+.p4-items button {
+  position: relative;
+  height: 2.45cqw;
+  counter-increment: exhibit;
+  padding: 0;
+  font-size: 0;
+  border: .15cqw solid #e1bf88;
+  background: #44352d;
+}
+.p4-items button::before {
+  content: '0' counter(exhibit);
+  display: block;
+  font-size: 1.1cqw;
+  color: #ebc78a;
+}
+.p4-stage button:is(.p4-back,.p4-inspect):hover,
+.p4-items button:is(:hover,[aria-pressed="true"],:focus-visible) {
+  background: #805338;
+  border-color: #ffe3a1;
+}
+.p4-dialogue {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(40%, clamp(285px, 34dvh, 380px));
+}
+/* 将公共字幕的点击层限制在下方，案桌和返回按钮仍可直接点击。 */
+.p4-dialogue .dialogue-advance-layer { position: absolute; }
+.p4-dialogue .dialogue-advance-layer:focus-visible { outline: none; }
+.p4-dialogue .vn-dialogue { height: 100%; pointer-events: none; }
+.p4-dialogue .vn-text { pointer-events: auto; cursor: pointer; }
+@container (max-width: 1050px) {
+  .p4-dialogue .vn-box { height: 54%; padding-bottom: 3cqw; }
+  .p4-dialogue .vn-nameplate { flex-basis: 3cqw; padding: 0; }
+  .p4-dialogue .vn-nameplate strong { font-size: 2.2cqw; }
+  .p4-dialogue .vn-text { font-size: 1.8cqw; padding: 0; }
+  .p4-dialogue .vn-hint { font-size: 1.7cqw; bottom: .7cqw; }
+}
+.p4-detail {
+  position: absolute;
+  inset: 65% 0 0;
+  padding: 3cqw 6cqw 1.6cqw;
+  display: block;
+  background: #152022;
+  text-align: left;
+  border-top: .15cqw solid #b08a55;
+  font: 1.85cqw/1.5 KaiTi, "Microsoft YaHei", serif;
+}
+.p4-detail strong {
+  display: block;
+  margin-bottom: .45cqw;
+  color: #efc27f;
+  font-weight: normal;
+}
+.p4-inspecting .p4-court { display: none; }
+.p4-inspecting .p4-desk {
+  inset: 0 0 35%;
+  display: grid;
+  align-items: center;
+  padding-top: 6cqw;
+  background: #513827;
+  cursor: default;
+}
+.p4-inspecting .p4-items {
+  transform: none;
+  gap: 2cqw;
+  padding: 0 5cqw;
+}
+.p4-inspecting .p4-items button {
+  height: 17cqw;
+  font-size: 1.45cqw;
+  padding: .55em;
+  box-shadow: 0 .45cqw #39251c;
+}
+.p4-inspecting .p4-items button::before { font-size: 2cqw; margin-bottom: .45em; }
+.p4-detail p { margin: 0; }

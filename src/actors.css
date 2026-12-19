@@ -1,0 +1,5 @@
+/* 同一套步态用于祠堂入场和许家自由移动。 */
+.wang-walk, .walking .wang-idle { visibility: hidden; }
+.walking .wang-walk { visibility: visible; }
+.walking .wang-walk image { animation: wang-stride .56s steps(4) infinite; }
+@keyframes wang-stride { to { transform: translateX(-2172px); } }
